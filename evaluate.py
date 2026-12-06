@@ -4,7 +4,7 @@ import pandas as pd
 from tqdm import tqdm
 import argparse
 
-from pipeline.scam_detector.detector import ScamDetector
+from pipeline.wrapper import classify_batch
 
 def calculate_metrics(actual_labels, predicted_labels):
     """Calculate accuracy, recall, and F1-score for scam detection."""
@@ -92,9 +92,6 @@ def evaluate_model(dataset_path, limit=None, verbose=False, batch_size=10):
         df = df.head(limit)
         print(f"Limiting evaluation to the first {limit} messages.")
 
-    # Initialize detector
-    detector = ScamDetector()
-    
     # Prepare data for batch processing
     messages = df[text_column].tolist()
     actual_labels = df['label'].tolist()
@@ -111,8 +108,8 @@ def evaluate_model(dataset_path, limit=None, verbose=False, batch_size=10):
         
         try:
             # Process batch
-            batch_results = detector.detect_batch(batch_messages)
-            batch_predicted = [result.get("label", "Uncertain") for result in batch_results]
+            batch_results = classify_batch(batch_messages)
+            batch_predicted = batch_results["Label"].tolist()
             
             if verbose:
                 for j, (msg, true_label, pred_label) in enumerate(zip(batch_messages, batch_actual, batch_predicted)):

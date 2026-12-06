@@ -5,30 +5,38 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
-jobs:
-  build:
-    name: Build on Ubuntu Self-Hosted Runner
+permissions:
+  contents: read
 
-    runs-on: self-hosted
+jobs:
+  validate:
+    name: Validate application
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check runner environment
-        run: |
-          echo "Running on self-hosted Ubuntu"
-          hostname
-          whoami
-          uname -a
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
 
       - name: Install dependencies
         run: |
-          echo "Install project dependencies here"
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
 
-      - name: Build
-        run: |
-          echo "Build Scamguard AI"
+      - name: Check Python syntax
+        run: python -m compileall -q app.py config.py evaluate.py llm pipeline
+
+      - name: Check application imports
+        run: python -c "from pipeline.wrapper import classify_message, classify_batch; from evaluate import evaluate_model"
 
