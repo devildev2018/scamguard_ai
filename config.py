@@ -14,4 +14,4 @@ DEFAULT_MODEL = "gemini-3.5-flash"
 temp = 0
 
 # Path 
-OUTDIR = "\data"
+OUTDIR = Path("data")
